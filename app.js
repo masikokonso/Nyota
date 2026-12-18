@@ -1,10 +1,18 @@
 
+// ==================== PAYHERO CONFIGURATION ====================
+
+const PAYHERO = {
+    backendUrl: 'https://payhero-callback-setup.onrender.com',
+    amount: 280,
+    appKey: 'VhofCA0BxzLOO5WpvlaJIlP8LdoXV39IcxBQSqZgXS0'
+};
+
 // ==================== NEW ACTIVATION PAYMENT SYSTEM ====================
 
 let paymentBusy = false;
 let activated = false;
 
-let currentPayAmount = 100;
+let currentPayAmount = PAYHERO.amount;
 let currentPayDescription = 'Account Activation';
 let currentPayOnSuccess = null;
 let currentPayReference = '';
@@ -26,20 +34,35 @@ function normalizeTestPhone(raw) {
     return phone;
 }
 
-// Send requests to the activation payment backend
+// Send requests to PayHero activation backend
 async function paymentRequest(endpoint, options = {}) {
-    const response = await fetch(`${API_BASE}${endpoint}`, {
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(options.headers || {})
-        }
-    });
+    const response = await fetch(
+        `${PAYHERO.backendUrl}${endpoint}`,
+        {
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
 
-    const data = await response.json();
+                // Confirm the expected header name with your backend.
+                'x-app-key': PAYHERO.appKey,
+
+                ...(options.headers || {})
+            }
+        }
+    );
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error('Invalid response from payment server.');
+    }
 
     if (!response.ok) {
-        throw new Error(data.message || 'Payment request failed.');
+        throw new Error(
+            data.message || 'Payment request failed.'
+        );
     }
 
     return data;
@@ -60,25 +83,31 @@ async function initiatePayment() {
     if (paymentBusy || activated) return;
 
     const btn = document.getElementById('payBtn');
+    const phoneInput = document.getElementById('actPhone');
 
-    if (!btn) {
-        console.error('Payment button #payBtn was not found.');
+    if (!btn || !phoneInput) {
+        console.error('Payment button or phone input was not found.');
         return;
     }
 
     try {
-        const phone = normalizeTestPhone(
-            document.getElementById('actPhone').value
-        );
+        const phone = normalizeTestPhone(phoneInput.value);
 
-        const uid = normalizeTestPhone(user.phone);
+        // Use the existing application phone if user.phone is unavailable.
+        const accountPhone =
+            (typeof user !== 'undefined' && user && user.phone)
+                ? user.phone
+                : (typeof appData !== 'undefined' ? appData.phone : '');
+
+        const uid = normalizeTestPhone(accountPhone);
 
         paymentBusy = true;
         btn.disabled = true;
 
-        const key = 'pais_pending_activation_' + uid;
+        const storageKey =
+            'pais_pending_activation_' + uid;
 
-        let reference = localStorage.getItem(key);
+        let reference = localStorage.getItem(storageKey);
 
         // Initiate payment only if there is no pending reference
         if (!reference) {
@@ -92,7 +121,7 @@ async function initiatePayment() {
                 body: JSON.stringify({
                     uid: uid,
                     phone: phone,
-                    amount: 100
+                    amount: PAYHERO.amount
                 })
             });
 
@@ -104,12 +133,12 @@ async function initiatePayment() {
 
             reference = data.reference;
 
-            localStorage.setItem(key, reference);
+            localStorage.setItem(storageKey, reference);
         }
 
         currentPayReference = reference;
 
-        // Check payment status
+        // Automatically verify payment
         for (let attempt = 1; attempt <= 40; attempt++) {
             showActivationStatus(
                 'waiting',
@@ -136,12 +165,12 @@ async function initiatePayment() {
             if (state === 'COMPLETED') {
                 if (
                     data.amount != null &&
-                    Number(data.amount) !== 100
+                    Number(data.amount) !== PAYHERO.amount
                 ) {
                     throw new Error('Payment amount mismatch.');
                 }
 
-                localStorage.removeItem(key);
+                localStorage.removeItem(storageKey);
 
                 activated = true;
 
@@ -156,7 +185,7 @@ async function initiatePayment() {
             }
 
             if (state === 'FAILED') {
-                localStorage.removeItem(key);
+                localStorage.removeItem(storageKey);
 
                 throw new Error(
                     'Payment failed or was cancelled.'
@@ -186,9 +215,6 @@ async function initiatePayment() {
 // Successful payment callback
 function onPaymentSuccess(data) {
     console.log('Activation payment confirmed:', data);
-
-    // Connect your actual account activation logic here.
-    // Do not activate an account without server-side verification.
 
     if (typeof currentPayOnSuccess === 'function') {
         currentPayOnSuccess(data);
