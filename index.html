@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NYOTA Fund Kenya - Phase 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0d5f2f;
+            color: #212529;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0d5f2f;
+            --primary-dark: #073a1c;
+            --primary-light: #e8f5e9;
+            --gold: #c9a84c;
+            --gold-light: #f5edd6;
+            --red: #fa5252;
+            --gray: #f8f9fa;
+            --border: #ced4da;
+        }
+
+        .viewport-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 12px 60px;
+        }
+
+        .header-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50px;
+            padding: 10px 24px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 8px 0 20px 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-content {
+            padding: 24px 20px;
+        }
+
+        .card-title {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            text-align: center;
+        }
+
+        .card-sub {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 24px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .form-row > .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+            font-family: 'Urbanist', sans-serif;
+        }
+
+        .form-group label .required {
+            color: var(--red);
+            margin-left: 2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select,
+        .input-wrapper .custom-select-trigger {
+            width: 100%;
+            height: 48px;
+            padding: 0 36px 0 12px;
+            border: 1.5px solid #a5b4fc;
+            border-radius: 10px;
+            font-family: 'Albert Sans', sans-serif;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            color: #212529;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #adb5bd;
+        }
+
+        .input-wrapper input:focus,
+        .input-wrapper select:focus {
+            border-color: #0e6231;
+            box-shadow: 0 0 0 3px rgba(14, 98, 49, 0.1);
+        }
+
+        .status-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            font-weight: 800;
+        }
+
+        .input-wrapper.valid input,
+        .input-wrapper.valid select,
+        .input-wrapper.valid .custom-select-trigger {
+            border-color: #0ca678;
+        }
+        .input-wrapper.valid .status-icon::after {
+            content: "\2713";
+            color: #0ca678;
+            font-size: 1.2rem;
+        }
+
+        .input-wrapper.invalid input,
+        .input-wrapper.invalid select,
+        .input-wrapper.invalid .custom-select-trigger {
+            border-color: var(--red);
+            background-color: #fff5f5;
+        }
+        .input-wrapper.invalid .status-icon::after {
+            content: "\2715";
+            color: var(--red);
+            font-size: 1rem;
+        }
+
+        .error-msg {
+            color: var(--red);
+            font-size: 0.72rem;
+            margin-top: 4px;
+            display: none;
+            font-weight: 500;
+        }
+        .input-wrapper.invalid + .error-msg {
+            display: block;
+        }
+
+        .next-of-kin-box {
+            background: #f0f5ff;
+            border: 1px solid #d0e2ff;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 18px 0;
+        }
+
+        .kin-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-family: 'Urbanist', sans-serif;
+        }
+
+        .custom-select-trigger {
+            cursor: pointer;
+            position: relative;
+        }
+        .chevron-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #495057;
+            width: 0;
+            height: 0;
+        }
+        .input-wrapper.valid .chevron-icon,
+        .input-wrapper.invalid .chevron-icon {
+            display: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 52px;
+            background: #1b49b5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .btn-primary:hover {
+            background: #123485;
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #ffffff;
+        }
+        .btn-gold:hover {
+            background: #b5943c;
+        }
+
+        .approved-badge-card {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            color: #495057;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .approved-badge-card .flag-below {
+            margin-top: 4px;
+            font-size: 1.1rem;
+        }
+
+        .bottom-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 2000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .bottom-sheet-overlay.open {
+            display: block;
+            opacity: 1;
+        }
+        .bottom-sheet {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-radius: 28px 28px 0 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.1);
+            z-index: 2001;
+            transition: bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px 0 40px;
+        }
+        .bottom-sheet.open {
+            bottom: 0;
+        }
+        .bottom-sheet-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid #f1f3f5;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #212529;
+            transition: background-color 0.2s ease;
+        }
+        .bottom-sheet-option:hover {
+            background-color: #f8f9fa;
+        }
+        .bottom-sheet-option:last-child {
+            border-bottom: none;
+        }
+        .custom-radio {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #ced4da;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .bottom-sheet-option.selected .custom-radio {
+            border-color: #0e6231;
+        }
+        .bottom-sheet-option.selected .custom-radio::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background-color: #0e6231;
+            border-radius: 50%;
+        }
+
+        .card-header-green {
+            background: linear-gradient(135deg, #0d5f2f, #073a1c);
+            color: #ffffff;
+            padding: 24px 20px;
+            border-radius: 24px 24px 0 0;
+        }
+        .card-header-green .step-info {
+            font-size: 0.72rem;
+            opacity: 0.9;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Urbanist', sans-serif;
+        }
+        .card-header-green .step-title {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        .card-header-green .step-sub {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        .card-body-white {
+            padding: 20px;
+            background: #ffffff;
+        }
+        .purpose-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .purpose-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .purpose-item:hover, .purpose-item.selected {
+            border-color: #0d5f2f;
+            background-color: #f4fcf7;
+        }
+        .purpose-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .emoji-box {
+            width: 44px;
+            height: 44px;
+            background: #f1f3f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .purpose-text {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #343a40;
+        }
+        .purpose-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ced4da;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .purpose-item.selected .purpose-radio {
+            border-color: #0d5f2f;
+        }
+        .purpose-item.selected .purpose-radio::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background-color: #0d5f2f;
+            border-radius: 50%;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid #eef2f6;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+            text-align: left;
+        }
+        .check-item.pending {
+            border-style: dashed;
+            opacity: 0.55;
+        }
+        .check-item.active {
+            border-color: #1b49b5;
+            border-style: dashed;
+            background: #f0f4ff;
+        }
+        .check-item.completed {
+            border-color: #c3e6cb;
+            background: #f4faf6;
+            color: #155724;
+            font-weight: 600;
+        }
+        .check-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ced4da;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 0.8rem;
+            position: relative;
+        }
+        .check-item.active .check-circle {
+            border-color: #1b49b5;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+        .check-item.completed .check-circle {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        .check-item.completed .check-circle::after {
+            content: "\2713";
+        }
+
+        .eligibility-spinner {
+            width: 80px;
+            height: 80px;
+            border: 6px solid #eef2f6;
+            border-top-color: #1b49b5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 16px auto 24px;
+        }
+
+        .proc-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 16px;
+        }
+        .proc-modal-overlay.open {
+            display: flex;
+        }
+        .proc-modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 20px;
+            text-align: left;
+            align-items: center;
+        }
+        @media (max-width: 420px) {
+            .proc-modal-box {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+        .proc-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .proc-header {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        @media (max-width: 420px) {
+            .proc-header {
+                justify-content: center;
+            }
+        }
+        .proc-badge {
+            background: #0d5f2f;
+            color: white;
+            font-weight: 800;
+            font-size: 0.65rem;
+            padding: 12px 6px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 60px;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+        .proc-title-block {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            line-height: 1.3;
+            text-align: left;
+        }
+        .proc-title-block strong {
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 1px;
+            letter-spacing: 0.3px;
+        }
+        .proc-status-text {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #212529;
+            margin-top: 4px;
+        }
+        .proc-dots {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        @media (max-width: 420px) {
+            .proc-dots {
+                justify-content: center;
+                margin-bottom: 8px;
+            }
+        }
+        .proc-dots span {
+            width: 8px;
+            height: 8px;
+            background-color: #3b82f6;
+            border-radius: 50%;
+            animation: procDotPulse 1.2s infinite ease-in-out both;
+        }
+        .proc-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .proc-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes procDotPulse {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .proc-right {
+            font-size: 0.72rem;
+            color: #6c757d;
+            line-height: 1.45;
+            border-left: 1px solid #e9ecef;
+            padding-left: 20px;
+            text-align: left;
+        }
+        @media (max-width: 420px) {
+            .proc-right {
+                border-left: none;
+                padding-left: 0;
+                border-top: 1px solid #e9ecef;
+                padding-top: 16px;
+                text-align: center;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 400px;
+            animation: modalIn 0.25s ease;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(16px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .modal-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 1.6rem;
+        }
+        .modal-icon.success { background: #e8f5e9; color: var(--primary); }
+        .modal-icon.error { background: #fce4ec; color: var(--red); }
+        .modal-icon.warning { background: #fff3e0; color: #e65100; }
+
+        .modal-title { font-family: 'Urbanist', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+        .modal-desc { font-size: 0.85rem; color: #6c757d; margin-bottom: 16px; line-height: 1.45; }
+
+        .modal-phone-group {
+            display: flex;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 8px 0 12px;
+        }
+        .modal-phone-group .prefix {
+            background: var(--gray);
+            padding: 12px 14px;
+            font-weight: 600;
+            border-right: 1.5px solid var(--border);
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .modal-phone-group input {
+            flex: 1;
+            border: none;
+            padding: 12px 14px;
+            font-family: 'Albert Sans', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .modal-status {
+            font-size: 0.75rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .modal-status.show { display: block; }
+        .modal-status.pending { background: #fff8e1; color: #e65100; }
+        .modal-status.success { background: #e8f5e9; color: #0ca678; }
+        .modal-status.error { background: #fce4ec; color: var(--red); }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #1b49b5;
+            color: #1b49b5;
+            border-radius: 10px;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover {
+            background: #f0f4ff;
+        }
+
+        .amount-display {
+            text-align: center;
+            padding: 20px;
+            background: var(--gold-light);
+            border-radius: 12px;
+            margin: 16px 0;
+            border: 2px solid var(--gold);
+        }
+        .amount-display .label {
+            font-size: 0.72rem;
+            color: #666;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .amount-display .value {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #b85c00;
+            margin: 4px 0;
+        }
+        .amount-display .sub {
+            font-size: 0.75rem;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .crb-box {
+            background: #fff3e0;
+            border: 2px solid #ffb74d;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 18px 0;
+        }
+        .crb-box .title {
+            font-weight: 700;
+            color: #e65100;
+            font-size: 0.95rem;
+        }
+        .crb-box .fee {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e65100;
+            margin: 6px 0;
+        }
+        .crb-box .sub {
+            font-size: 0.75rem;
+            color: #bf360c;
+            line-height: 1.4;
+        }
+
+        .feed-container {
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .feed-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            animation: slideIn 0.3s ease;
+            text-align: left;
+        }
+        .feed-item:last-child { border-bottom: none; }
+        @keyframes slideIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:none; } }
+
+        .feed-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .feed-content { flex: 1; }
+        .feed-name {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #212529;
+        }
+        .feed-name .verified {
+            color: #0ca678;
+            font-size: 0.65rem;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+        .feed-text {
+            font-size: 0.8rem;
+            color: #495057;
+            margin-top: 2px;
+            line-height: 1.35;
+        }
+        .feed-time {
+            font-size: 0.65rem;
+            color: #868e96;
+            margin-top: 2px;
+        }
+        .feed-live {
+            display: inline-block;
+            background: var(--red);
+            color: white;
+            font-size: 0.55rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 10px;
+            animation: pulse 1.5s infinite;
+            letter-spacing: 0.3px;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 16px 0;
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.65);
+            line-height: 1.5;
+            max-width: 440px;
+            width: 100%;
+        }
+        .footer .president {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #212529;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 4000;
+            display: none;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .toast.show { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity:0; transform:translateX(-50%) translateY(20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #e0e0e0;
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .card-header-red {
+            background: #c62828;
+            color: #ffffff;
+            padding: 24px 20px;
+            border-radius: 24px 24px 0 0;
+        }
+
+        /* ===== COUNTY SEARCH DROPDOWN ===== */
+        .county-dropdown-wrapper { position: relative; }
+        .county-trigger {
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .county-trigger .selected-county-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .county-trigger .county-chevron {
+            margin-left: auto;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 5px solid #495057;
+            width: 0;
+            height: 0;
+            flex-shrink: 0;
+        }
+        .input-wrapper.valid .county-chevron,
+        .input-wrapper.invalid .county-chevron { display: none; }
+        .county-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-top: 4px;
+            display: none;
+        }
+        .county-dropdown.open { display: block; }
+        .county-search-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1.5px solid #ced4da;
+            border-radius: 10px 10px 0 0;
+            border-bottom: none;
+            font-family: 'Albert Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .county-search-input:focus { border-color: #0e6231; }
+        .county-list {
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1.5px solid #ced4da;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            background: #fff;
+        }
+        .county-option {
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        .county-option:last-child { border-bottom: none; }
+        .county-option:hover { background: #f0faf4; }
+        .county-option.selected {
+            background: #e8f5e9;
+            font-weight: 700;
+            color: #0d5f2f;
+        }
+        .county-list-empty {
+            padding: 16px;
+            text-align: center;
+            color: #868e96;
+            font-size: 0.85rem;
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- ===== PAGE 0: WELCOME PAGE ===== -->
+<div id="welcomePage" class="page active">
+    <div style="background:#ffffff; width:100%; display:flex; justify-content:center; align-items:center; padding: 24px 16px;">
+        <svg width="250" height="95" viewBox="0 0 250 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g id="kenya-map">
+                <path d="M15,10 C18,8 24,11 26,13 C28,15 32,15 34,17 C36,19 39,22 41,25 C43,28 41,31 43,33 C45,35 48,36 49,39 C50,42 46,45 47,48 C48,51 52,53 50,56 C48,59 44,60 41,63 C38,66 33,67 30,70 C27,73 24,76 21,75 C18,74 15,69 13,67 C11,65 9,62 8,59 C7,56 9,53 8,50 C7,47 5,45 5,42 C5,39 8,36 8,33 C8,30 6,28 7,25 C8,22 11,20 12,17 C13,14 12,12 15,10 Z" fill="#e9ecef" stroke="#2e7d32" stroke-width="1.5" />
+                <path d="M7,30 C12,28 20,32 30,30 C35,29 41,25 43,25" stroke="#000000" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M6,35 C12,33 20,37 30,35 C35,34 42,30 44,30" stroke="#c62828" stroke-width="3" stroke-linecap="round" />
+                <path d="M6,40 C11,38 19,42 29,40 C34,39 41,35 43,35" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+            <g transform="translate(56, 12)">
+                <text x="0" y="28" font-family="'Urbanist', sans-serif" font-weight="700" font-size="28" fill="#2e7d32" letter-spacing="1">NY</text>
+                <circle cx="53" cy="19" r="10" stroke="#2e7d32" stroke-width="5" fill="none" />
+                <path d="M53,12 L55.5,17 L60,19 L55.5,21 L53,26 L50.5,21 L46,19 L50.5,17 Z" fill="#2e7d32" />
+                <text x="68" y="28" font-family="'Urbanist', sans-serif" font-weight="700" font-size="28" fill="#2e7d32" letter-spacing="1">TA</text>
+                <text x="0" y="42" font-family="'Urbanist', sans-serif" font-weight="700" font-size="6.3" fill="#000000" letter-spacing="0.3">NATIONAL YOUTH OPPORTUNITIES</text>
+                <text x="0" y="50" font-family="'Urbanist', sans-serif" font-weight="700" font-size="6.3" fill="#000000" letter-spacing="0.3">TOWARDS ADVANCEMENT</text>
+                <text x="0" y="62" font-family="'Urbanist', sans-serif" font-style="italic" font-weight="700" font-size="6.8" fill="#c62828">Kuza, </text>
+                <text x="21" y="62" font-family="'Urbanist', sans-serif" font-style="italic" font-weight="700" font-size="6.8" fill="#000000">Imarisha, </text>
+                <text x="53" y="62" font-family="'Urbanist', sans-serif" font-style="italic" font-weight="700" font-size="6.8" fill="#2e7d32">Endeleza Vijana!</text>
+            </g>
+        </svg>
+    </div>
+
+    <div style="background:#0d5f2f; width:100%; display:flex; flex-direction:column; align-items:center; padding: 32px 16px 60px; min-height: calc(100vh - 143px);">
+        <div class="container">
+            <div class="card-content" style="padding: 32px 24px;">
+                <div style="font-size: 1.05rem; font-weight: 500; color: #212529; line-height: 1.6; margin-bottom: 28px;">
+                    Hi <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin:0 2px;"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>, Welcome to <strong>NYOTA FUND KENYA PHASE 3</strong>. We are going to take you through some few questions before you receive your funds. Are you ready for that?
+                </div>
+                <button class="btn-primary" style="background:#0d5f2f; margin-bottom: 12px; margin-top: 0;" onclick="startApplication()">
+                    Yes
+                </button>
+                <button class="btn-primary" style="background:#0d5f2f; margin-top: 0;" onclick="showToast('You must select Yes to request eligibility checks.')">
+                    No
+                </button>
+            </div>
+        </div>
+        <div class="footer">
+            Sponsored by <span class="president">H.E. William Samoei Ruto</span> · President of Kenya 🇰🇪<br>
+            NYOTA Fund Kenya Phase 3 · 2026-2027 Youth Strategy
+        </div>
+    </div>
+</div>
+
+<!-- Form and other Pages inside Viewport Wrapper -->
+<div class="viewport-wrapper" id="formsArea" style="display:none;">
+
+    <div class="header-pill">
+        <span>🇰🇪 NYOTA FUND KENYA PHASE 3</span>
+    </div>
+
+    <div class="container">
+
+        <!-- ===== STEP 1: APPLICATION ===== -->
+        <div id="step1" class="page">
+            <div class="card-content">
+                <div class="card-title">Kindly submit the following requirements</div>
+                <div class="card-sub">Fields marked <span class="required">*</span> are required · Applicants must be 18 years or older</div>
+
+                <form id="appForm" onsubmit="submitApplication(event)" novalidate>
+
+                    <div class="form-group">
+                        <label>Full Name <span class="required">*</span></label>
+                        <div class="input-wrapper" id="fullNameWrapper">
+                            <input type="text" id="fullName" placeholder="Enter full name" required>
+                            <span class="status-icon"></span>
+                        </div>
+                        <div class="error-msg" id="nameError">Name must contain letters only.</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number <span class="required">*</span></label>
+                            <div class="input-wrapper" id="phoneNumberWrapper">
+                                <input type="tel" id="phoneNumber" placeholder="e.g. 0712345678" required>
+                                <span class="status-icon"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>National ID <span class="required">*</span></label>
+                            <div class="input-wrapper" id="nationalIdWrapper">
+                                <input type="text" id="nationalId" placeholder="e.g. 123456789" required>
+                                <span class="status-icon"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age * (18+ only)</label>
+                            <div class="input-wrapper" id="ageWrapper">
+                                <input type="number" id="age" placeholder="e.g. 25" required>
+                                <span class="status-icon"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Occupation / Job <span class="required">*</span></label>
+                            <div class="input-wrapper" id="occupationWrapper">
+                                <input type="text" id="occupation" placeholder="e.g. Farmer, Student" required>
+                                <span class="status-icon"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>County <span class="required">*</span></label>
+                            <div class="input-wrapper" id="countyWrapper">
+                                <div class="county-dropdown-wrapper" id="countyDropdownWrapper">
+                                    <div class="custom-select-trigger county-trigger" id="countyTrigger" onclick="toggleCountyDropdown()">
+                                        <span class="selected-county-text" id="countySelectedText">Select County</span>
+                                        <span class="county-chevron"></span>
+                                        <span class="status-icon"></span>
+                                    </div>
+                                    <div class="county-dropdown" id="countyDropdown">
+                                        <input type="text" class="county-search-input" id="countySearchInput" placeholder="Search county..." oninput="filterCounties()" onclick="event.stopPropagation()" autocomplete="off">
+                                        <div class="county-list" id="countyList"></div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="county" name="county" value="">
+                            </div>
+                            <div class="error-msg" id="countyError">Please select your county.</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email (optional)</label>
+                            <div class="input-wrapper" id="emailWrapper">
+                                <input type="email" id="email" placeholder="e.g. name@example.com">
+                                <span class="status-icon"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="next-of-kin-box">
+                        <div class="kin-title">NEXT OF KIN — OPTIONAL</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="input-wrapper" id="nextKinNameWrapper">
+                                    <input type="text" id="nextKinName" placeholder="Kin Name">
+                                    <span class="status-icon"></span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-wrapper" id="nextKinPhoneWrapper">
+                                    <input type="tel" id="nextKinPhone" placeholder="Kin Phone">
+                                    <span class="status-icon"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Where did you hear about NYOTA Project? <span class="required">*</span></label>
+                        <div class="input-wrapper" id="hearAboutTriggerWrapper" onclick="openHearAboutSheet()">
+                            <div class="custom-select-trigger" id="hearAboutDisplay">Friend / Family</div>
+                            <span class="chevron-icon"></span>
+                            <span class="status-icon"></span>
+                        </div>
+                        <input type="hidden" id="hearAboutValue" name="hearAbout" value="Friend/Family">
+                        <div class="error-msg" id="hearError">Please select how you heard about NYOTA.</div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        Submit Application
+                    </button>
+                </form>
+
+                <div class="approved-badge-card">
+                    <span>🇰🇪 NYOTA FUND KENYA PHASE 3 APPROVED</span>
+                    <span class="flag-below">🇰🇪</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== STEP 2: FUND PURPOSE ===== -->
+        <div id="step2" class="page">
+            <div class="card-header-green">
+                <div class="nav-header">
+                    <button class="back-btn" onclick="goToStep(1)">←</button>
+                </div>
+                <div class="step-info">Step 2 of 3 · Fund Purpose</div>
+                <div class="step-title" id="purposeGreeting">jon, what will you use your NYOTA Funds for?</div>
+                <div class="step-sub">Select the main purpose below to continue your application.</div>
+            </div>
+
+            <div class="card-body-white">
+                <div class="purpose-list" id="purposeOptions">
+                    <div class="purpose-item" data-value="Start a business" onclick="selectPurposeOption(this)">
+                        <div class="purpose-left">
+                            <div class="emoji-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+                            <div class="purpose-text">1. Start a business.</div>
+                        </div>
+                        <div class="purpose-radio"></div>
+                    </div>
+                    <div class="purpose-item" data-value="Top up a business" onclick="selectPurposeOption(this)">
+                        <div class="purpose-left">
+                            <div class="emoji-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                            <div class="purpose-text">2. Top up a business.</div>
+                        </div>
+                        <div class="purpose-radio"></div>
+                    </div>
+                    <div class="purpose-item" data-value="Pay school fees" onclick="selectPurposeOption(this)">
+                        <div class="purpose-left">
+                            <div class="emoji-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M22 10v6"/><path d="M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg></div>
+                            <div class="purpose-text">3. Pay school fees.</div>
+                        </div>
+                        <div class="purpose-radio"></div>
+                    </div>
+                    <div class="purpose-item" data-value="Pay bills" onclick="selectPurposeOption(this)">
+                        <div class="purpose-left">
+                            <div class="emoji-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></div>
+                            <div class="purpose-text">4. Pay bills.</div>
+                        </div>
+                        <div class="purpose-radio"></div>
+                    </div>
+                    <div class="purpose-item" data-value="Pay rent" onclick="selectPurposeOption(this)">
+                        <div class="purpose-left">
+                            <div class="emoji-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                            <div class="purpose-text">5. Pay rent.</div>
+                        </div>
+                        <div class="purpose-radio"></div>
+                    </div>
+                </div>
+                <input type="hidden" id="purposeValue" name="purpose" value="">
+                <div class="error-msg" id="purposeError" style="margin-bottom:12px;">Please select a purpose to continue.</div>
+
+                <div style="padding:12px; background:#fff8e1; border-radius:8px; font-size:0.75rem; color:#795548; font-weight: 500;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Kindly use your NYOTA Funds wisely and responsibly.
+                </div>
+
+                <button class="btn-primary" style="margin-top:16px;" onclick="submitPurpose()">
+                    Continue →
+                </button>
+
+                <div class="approved-badge-card">
+                    <span>🇰🇪 NYOTA FUND KENYA PHASE 3 APPROVED</span>
+                    <span class="flag-below">🇰🇪</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CHECKING ELIGIBILITY ANIMATED PAGE ===== -->
+        <div id="checkingPage" class="page">
+            <div class="card-content" style="text-align: center; padding: 32px 20px;">
+                <div class="eligibility-spinner"></div>
+                <div style="font-family: 'Urbanist', sans-serif; font-size: 1.4rem; font-weight: 700; color: #212529; margin-bottom: 8px;">Checking your eligibility...</div>
+                <div style="font-size: 0.85rem; color: #6c757d; margin-bottom: 24px;" id="checkingSubtext">Hold on jon, we're reviewing your application.</div>
+
+                <div class="check-item pending" id="check1">
+                    <div class="check-circle"></div>
+                    <div style="font-size: 0.88rem;">Verifying national ID...</div>
+                </div>
+                <div class="check-item pending" id="check2">
+                    <div class="check-circle"></div>
+                    <div style="font-size: 0.88rem;">Checking phone number registration...</div>
+                </div>
+                <div class="check-item pending" id="check3">
+                    <div class="check-circle"></div>
+                    <div style="font-size: 0.88rem;">Reviewing county records...</div>
+                </div>
+                <div class="check-item pending" id="check4">
+                    <div class="check-circle"></div>
+                    <div style="font-size: 0.88rem;">Confirming age eligibility...</div>
+                </div>
+                <div class="check-item pending" id="check5">
+                    <div class="check-circle"></div>
+                    <div style="font-size: 0.88rem;">Scoring NYOTA Fund tier...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== STEP 3: APPROVED AMOUNT PAGE ===== -->
+        <div id="step3" class="page">
+            <div class="card-header-green" style="background: linear-gradient(135deg, #0d5f2f, #073a1c); padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div class="step-title" style="font-family: 'Urbanist', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 6px;" id="approvedGreeting"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0d5f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Congratulations, JON MO!</div>
+                <div class="step-sub" style="font-size: 0.82rem; opacity: 0.95; line-height: 1.45;">Based on our eligibility scan, you have been approved for the following NYOTA Fund amount. Withdraw your funds below.</div>
+            </div>
+
+            <div class="card-body-white" style="padding: 20px; background: #ffffff;">
+                <div style="border: 1.5px solid #b4c6ef; background: #f0f5ff; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 16px;">
+                    <div style="font-size: 0.72rem; color: #6c757d; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">YOUR APPROVED NYOTA FUND</div>
+                    <div style="font-family: 'Urbanist', sans-serif; font-size: 2.6rem; font-weight: 700; color: #0d5f2f; margin: 4px 0;">Ksh 32,000</div>
+                    <div style="font-size: 0.75rem; color: #1b49b5; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0ca678" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg></span> Eligibility verified · Ready for withdrawal
+                    </div>
+                </div>
+
+                <div style="font-size: 0.72rem; color: #6c757d; text-align: center; line-height: 1.4; margin-bottom: 20px; font-weight: 500;">
+                    Sponsored by <strong style="color: #212529;">H.E. William Samoei Ruto</strong>, President of Kenya 🇰🇪 · 2025 - 2026 Youth Strategy
+                </div>
+
+                <button class="btn-primary" style="background: #0ca678; font-size: 1.05rem; margin-bottom: 10px; margin-top: 0; box-shadow: 0 4px 12px rgba(12, 166, 120, 0.2);" onclick="showCRBPage()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> Withdraw Funds
+                </button>
+
+                <div style="text-align: center; font-size: 0.72rem; color: #d97706; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#d97706" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Funds arrive in under 3 minutes after clearance
+                </div>
+
+                <div style="margin-top: 24px; border: 1px solid #e9ecef; border-radius: 16px; padding: 16px; background: #ffffff;">
+                    <div style="font-family: 'Urbanist', sans-serif; font-size: 0.95rem; font-weight: 700; display:flex; align-items:center; gap:8px; margin-bottom: 12px;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="#fa5252" style="display:inline;vertical-align:middle;"><circle cx="12" cy="12" r="10"/></svg> Live Community Feed
+                        <span class="feed-live">LIVE</span>
+                    </div>
+                    <div class="feed-container" id="feedContainer3">
+                        <!-- Feed items populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="approved-badge-card">
+                    <span>🇰🇪 NYOTA FUND KENYA PHASE 3 APPROVED</span>
+                    <span class="flag-below">🇰🇪</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== DEDICATED CRB CLEARANCE PAGE ===== -->
+        <div id="crbPage" class="page">
+            <div class="card-header-red" style="background: #c62828; color: #ffffff; padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div style="font-size: 0.72rem; opacity: 0.9; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">CRB Clearance Required</div>
+                <div class="step-title" style="font-family: 'Urbanist', sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1.3;">Clear with CRB to release your funds</div>
+            </div>
+
+            <div class="card-body-white" style="padding: 20px; background: #ffffff;">
+                <div style="background: #ffebee; border: 1px dashed #ef9a9a; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 0.8rem; color: #c62828; font-weight: 700;">CRB Clearance Fee</span>
+                        <span style="font-family: 'Urbanist', sans-serif; font-size: 1.4rem; font-weight: 700; color: #c62828;">Ksh 280</span>
+                    </div>
+                    <div style="border-top: 1px dotted #ef9a9a; margin-bottom: 12px;"></div>
+                    <div style="font-size: 0.75rem; color: #c62828; text-align: center; font-weight: 600;">
+                        Paid via M-PESA STK push to <span id="crbPhoneDisplay">0710222875</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background: #c62828; font-size: 1.05rem; margin-bottom: 16px; margin-top: 0; box-shadow: 0 4px 12px rgba(198, 40, 40, 0.2);" onclick="openPhonePayModal(280, 'NYOTA Fund - CRB Clearance Fee', showDisbursementDetails)">
+                    Pay Ksh 280 to Clear CRB →
+                </button>
+
+                <div style="text-align: center; font-size: 0.72rem; color: #6c757d; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 20px;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure payment · Funds released immediately after clearance
+                </div>
+
+                <div style="border: 1px solid #e9ecef; border-radius: 16px; padding: 16px; background: #ffffff;">
+                    <div style="font-family: 'Urbanist', sans-serif; font-size: 0.95rem; font-weight: 700; display:flex; align-items:center; gap:8px; margin-bottom: 12px;">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="#fa5252" style="display:inline;vertical-align:middle;"><circle cx="12" cy="12" r="10"/></svg> Live Community Feed
+                        <span class="feed-live">LIVE</span>
+                    </div>
+                    <div class="feed-container" id="feedContainerCRB">
+                        <!-- Feed items populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="approved-badge-card">
+                    <span>🇰🇪 NYOTA FUND KENYA PHASE 3 APPROVED</span>
+                    <span class="flag-below">🇰🇪</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== STEP 4/6: DISBURSEMENT DETAILS ===== -->
+        <div id="disbursementDetailsPage" class="page">
+            <div class="card-header-green" style="background: linear-gradient(135deg, #0d5f2f, #073a1c); padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div class="step-info">Step 4 of 7 · Disbursement Details</div>
+                <div class="step-title">Where should we send your funds?</div>
+                <div class="step-sub">Confirm the number and network to receive your NYOTA funds.</div>
+            </div>
+            <div class="card-body-white" style="padding: 20px;">
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: #212529; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">RECIPIENT FULL NAME</div>
+                    <div style="border: 1.5px solid #a5b4fc; border-radius: 10px; padding: 14px 16px; font-size: 0.95rem; font-weight: 700; color: #212529;" id="disbRecipientName">BMF SOLUTIONS</div>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: #212529; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">DISBURSEMENT NUMBER</div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <button id="sameNumBtn" onclick="selectDisbNumber('same')" style="flex:1;padding:14px;border:2px solid #0d5f2f;background:#f0faf4;border-radius:10px;font-weight:700;font-size:0.85rem;color:#0d5f2f;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ca678" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg> Same Number<br><span id="sameNumDisplay" style="font-size:0.8rem;font-weight:500;"></span>
+                        </button>
+                        <button id="diffNumBtn" onclick="selectDisbNumber('different')" style="flex:1;padding:14px;border:1.5px solid #ced4da;background:#fff;border-radius:10px;font-weight:600;font-size:0.85rem;color:#6c757d;cursor:pointer;display:flex;align-items:center;gap:8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> Different Number</button>
+                    </div>
+                    <div style="background: #f0faf4; border: 1px solid #b2dfdb; border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; font-weight: 700; color: #0d5f2f; display:flex; align-items:center; gap:8px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> <span id="disbPhoneConfirm"></span>
+                        <span style="font-size:0.72rem;color:#6c757d;font-weight:500;">Funds will be sent to this number</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <div style="font-size: 0.72rem; font-weight: 700; color: #212529; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">SELECT NETWORK</div>
+                    <div id="networkOptions" style="display:flex;flex-direction:column;gap:10px;">
+                        <button onclick="selectNetwork('safaricom')" id="net-safaricom" class="network-btn network-selected" style="width:100%;padding:14px 16px;border:2px solid #0d5f2f;background:#f0faf4;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span style="width:20px;height:20px;background:#0d5f2f;border-radius:50%;display:inline-block;"></span>
+                                <div style="text-align:left;">
+                                    <div style="font-weight:700;font-size:0.92rem;color:#212529;">Safaricom (M-PESA)</div>
+                                    <div style="font-size:0.72rem;color:#6c757d;">Network activation fee: Ksh 328</div>
+                                </div>
+                            </div>
+                            <div id="radio-safaricom" style="width:20px;height:20px;border:2px solid #0d5f2f;border-radius:50%;display:flex;align-items:center;justify-content:center;"><span style="width:10px;height:10px;background:#0d5f2f;border-radius:50%;display:inline-block;"></span></div>
+                        </button>
+                        <button onclick="selectNetwork('airtel')" id="net-airtel" class="network-btn" style="width:100%;padding:14px 16px;border:1.5px solid #ced4da;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span style="width:20px;height:20px;background:#e53935;border-radius:50%;display:inline-block;"></span>
+                                <div style="text-align:left;">
+                                    <div style="font-weight:700;font-size:0.92rem;color:#212529;">Airtel Money</div>
+                                    <div style="font-size:0.72rem;color:#6c757d;">Network activation fee: Ksh 328</div>
+                                </div>
+                            </div>
+                            <div id="radio-airtel" style="width:20px;height:20px;border:2px solid #ced4da;border-radius:50%;display:flex;align-items:center;justify-content:center;"></div>
+                        </button>
+                        <button onclick="selectNetwork('telkom')" id="net-telkom" class="network-btn" style="width:100%;padding:14px 16px;border:1.5px solid #ced4da;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span style="width:20px;height:20px;background:#1565c0;border-radius:50%;display:inline-block;"></span>
+                                <div style="text-align:left;">
+                                    <div style="font-weight:700;font-size:0.92rem;color:#212529;">Telkom (T-Kash)</div>
+                                    <div style="font-size:0.72rem;color:#6c757d;">Network activation fee: Ksh 328</div>
+                                </div>
+                            </div>
+                            <div id="radio-telkom" style="width:20px;height:20px;border:2px solid #ced4da;border-radius:50%;display:flex;align-items:center;justify-content:center;"></div>
+                        </button>
+                    </div>
+                    <div style="background:#fff8e1;border-radius:10px;padding:12px 14px;font-size:0.78rem;color:#e65100;margin-top:12px;display:flex;align-items:flex-start;gap:8px;">
+                        <span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+                        <span>A <strong>network activation fee of Ksh 328</strong> is required to enable disbursement to Safaricom (M-PESA).</span>
+                    </div>
+                </div>
+                <button class="btn-primary" style="background:#0d5f2f;font-size:1rem;" onclick="goToNetworkFeePage()">Continue — Pay Network Fee →</button>
+                <div style="font-size:0.68rem;color:#6c757d;text-align:center;margin-top:8px;">Sponsored by H.E. William Samoei Ruto · President of Kenya 🇰🇪</div>
+            </div>
+        </div>
+
+        <!-- ===== STEP 5/6: NETWORK ACTIVATION FEE ===== -->
+        <div id="networkFeePage" class="page">
+            <div class="card-header-green" style="background: linear-gradient(135deg, #0d5f2f, #073a1c); padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div class="step-info">Step 5 of 7 · Network Activation Fee</div>
+                <div class="step-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5f2f" style="display:inline;vertical-align:middle;"><circle cx="12" cy="12" r="10"/></svg> Safaricom (M-PESA) Activation Fee</div>
+                <div class="step-sub">Pay this fee to activate your disbursement channel and receive your NYOTA funds.</div>
+            </div>
+            <div class="card-body-white" style="padding: 20px;">
+                <div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:12px;padding:16px;margin-bottom:16px;">
+                    <div style="font-size:0.68rem;color:#6c757d;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">DISBURSEMENT SUMMARY</div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Fund Amount</span><strong style="color:#0d5f2f;">Ksh 32,000</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Sending To</span><strong id="netFeePhoneDisplay"></strong></div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:#6c757d;">Network Fee</span><strong style="color:#c62828;">Ksh 328</strong></div>
+                </div>
+                <div style="border:1.5px solid #a5b4fc;border-radius:10px;padding:14px 16px;font-size:0.95rem;font-weight:700;color:#212529;margin-bottom:10px;">BMF SOLUTIONS</div>
+                <div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px 16px;font-size:0.95rem;font-weight:700;color:#0d5f2f;margin-bottom:6px;" id="netFeePhoneBox"></div>
+                <div style="font-size:0.72rem;color:#6c757d;margin-bottom:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> M-PESA prompt will go to your registered number</div>
+                <button class="btn-primary" style="background:#0d5f2f;font-size:1rem;margin-bottom:8px;" id="netFeePayBtn" onclick="openPhonePayModal(328, 'NYOTA Fund - Network Activation Fee', proceedToDisbursementFee)">
+                    <span id="netFeePayText">Pay Ksh 328 — Activate &amp; Receive Funds</span>
+                    <span id="netFeeSpinner" style="display:none;" class="spinner"></span>
+                </button>
+                <div style="font-size:0.68rem;color:#6c757d;text-align:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Confirmed via official M-PESA callback · Funds disbursed immediately after activation</div>
+                <div id="netFeeStatus" class="modal-status" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- ===== STEP 6/6: DISBURSEMENT RELEASE FEE ===== -->
+        <div id="disbursementFeePage" class="page">
+            <div class="card-header-green" style="background: linear-gradient(135deg, #0d5f2f, #073a1c); padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div class="step-info">Step 6 of 7 · Disbursement Fee</div>
+                <div class="step-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg> Disbursement Release Fee</div>
+                <div class="step-sub">Pay the final disbursement fee to release your NYOTA funds to your account.</div>
+            </div>
+            <div class="card-body-white" style="padding: 20px;">
+                <div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:12px;padding:16px;margin-bottom:16px;">
+                    <div style="font-size:0.68rem;color:#6c757d;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">DISBURSEMENT SUMMARY</div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Fund Amount</span><strong style="color:#0d5f2f;">Ksh 32,000</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Sending To</span><strong id="disbFeePhoneDisplay"></strong></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Network</span><strong><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5f2f" style="display:inline;vertical-align:middle;"><circle cx="12" cy="12" r="10"/></svg> Safaricom (M-PESA)</strong></div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:#6c757d;">Disbursement Fee</span><strong style="color:#c62828;">Ksh 700</strong></div>
+                </div>
+                <div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:12px 14px;font-size:0.82rem;color:#0d5f2f;margin-bottom:16px;display:flex;align-items:flex-start;gap:8px;">
+                    <span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>
+                    <span>This is the <strong>final step</strong>. Once this fee is confirmed, your Ksh 32,000 NYOTA funds will be instantly released to <strong id="disbFeeFinalPhone"></strong>.</span>
+                </div>
+                <div style="border:1.5px solid #a5b4fc;border-radius:10px;padding:14px 16px;font-size:0.95rem;font-weight:700;color:#212529;margin-bottom:10px;">BMF SOLUTIONS</div>
+                <div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:10px;padding:14px 16px;font-size:0.95rem;font-weight:700;color:#0d5f2f;margin-bottom:6px;" id="disbFeePhoneBox"></div>
+                <div style="font-size:0.72rem;color:#6c757d;margin-bottom:16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> M-PESA prompt will go to your registered number</div>
+                <button class="btn-primary" style="background:#0d5f2f;font-size:1rem;margin-bottom:8px;" id="disbFeePayBtn" onclick="openPhonePayModal(700, 'NYOTA Fund - Disbursement Release Fee', showStep7)">
+                    <span id="disbFeePayText">Pay Ksh 700 — Release My Funds →</span>
+                    <span id="disbFeeSpinner" style="display:none;" class="spinner"></span>
+                </button>
+                <div style="font-size:0.68rem;color:#6c757d;text-align:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Confirmed via official M-PESA callback · Funds released immediately after payment</div>
+                <div id="disbFeeStatus" class="modal-status" style="margin-top:10px;"></div>
+                <div style="font-size:0.68rem;color:#6c757d;text-align:center;margin-top:12px;">Sponsored by H.E. William Samoei Ruto · President of Kenya 🇰🇪</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Sponsored by <span class="president">H.E. William Samoei Ruto</span> · President of Kenya 🇰🇪<br>
+        NYOTA Fund Kenya Phase 3 · 2026-2027 Youth Strategy
+    </div>
+</div>
+
+
+<!-- ===== SURVEY BOTTOM SHEET ===== -->
+<div class="bottom-sheet-overlay" id="hearAboutOverlay" onclick="closeHearAboutSheet()">
+    <div class="bottom-sheet" id="hearAboutSheet" onclick="event.stopPropagation()">
+        <div class="bottom-sheet-option" data-value="President Ruto" onclick="selectHearAboutOption(this)">
+            <span>Hon president William Ruto</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="Facebook" onclick="selectHearAboutOption(this)">
+            <span>Social Media (Facebook)</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="WhatsApp" onclick="selectHearAboutOption(this)">
+            <span>Social Media (WhatsApp)</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="Twitter" onclick="selectHearAboutOption(this)">
+            <span>Social Media (Twitter/X)</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option selected" data-value="Friend/Family" onclick="selectHearAboutOption(this)">
+            <span>Friend / Family</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="Radio/TV" onclick="selectHearAboutOption(this)">
+            <span>Radio / TV</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="Newspaper" onclick="selectHearAboutOption(this)">
+            <span>Newspaper</span>
+            <div class="custom-radio"></div>
+        </div>
+        <div class="bottom-sheet-option" data-value="Other" onclick="selectHearAboutOption(this)">
+            <span>Other</span>
+            <div class="custom-radio"></div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ===== GENERIC PHONE PAYMENT MODAL ===== -->
+<div class="modal-overlay" id="phonePayModal">
+    <div class="modal-box">
+        <div class="modal-icon warning">
+            <span style="font-size:1.8rem;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        </div>
+        <div class="modal-title" id="phonePayTitle">Payment</div>
+        <div class="modal-desc" id="phonePayDesc">Enter your M-Pesa number to complete payment.</div>
+        <div style="background:#f5edd6; padding:12px; border-radius:8px; margin-bottom:12px;">
+            <div style="font-size:0.7rem; color:#666;">Amount</div>
+            <div style="font-family: 'Urbanist', sans-serif; font-size:1.6rem; font-weight:700; color:#b85c00;" id="phonePayAmount">Ksh 0</div>
+        </div>
+        <div class="modal-phone-group">
+            <span class="prefix">+254</span>
+            <input type="tel" id="phonePayInput" placeholder="712345678">
+        </div>
+        <div id="phonePayStatus" class="modal-status"></div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="flex:1; background:#c62828;" id="phonePayBtn" onclick="processPhonePayment()">
+                <span id="phonePayBtnText">Pay Now</span>
+                <span id="phonePaySpinner" style="display:none;" class="spinner"></span>
+            </button>
+            <button class="btn-outline" style="flex:0.5; padding:14px;" onclick="closePhonePayModal()">Cancel</button>
+        </div>
+        <div style="font-size:0.6rem; color:#999; margin-top:10px;">
+            You will receive an M-Pesa STK push on your phone
+        </div>
+    </div>
+</div>
+
+<!-- ===== CRB PAYMENT MODAL ===== -->
+<div class="modal-overlay" id="crbModal">
+    <div class="modal-box">
+        <div class="modal-icon warning">
+            <span style="font-size:1.8rem;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        </div>
+        <div class="modal-title">CRB Clearance Payment</div>
+        <div class="modal-desc">Pay Ksh 280 to clear your CRB and release your NYOTA funds.</div>
+        <div style="background:#f5edd6; padding:12px; border-radius:8px; margin-bottom:12px;">
+            <div style="font-size:0.7rem; color:#666;">Amount</div>
+            <div style="font-family: 'Urbanist', sans-serif; font-size:1.6rem; font-weight:700; color:#b85c00;">Ksh 280</div>
+        </div>
+        <div class="modal-phone-group">
+            <span class="prefix">+254</span>
+            <input type="tel" id="crbPhoneInput" placeholder="712345678">
+        </div>
+        <div id="crbStatus" class="modal-status"></div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="flex:1; background:#c62828;" id="crbPayBtn" onclick="processCRBPayment()">
+                <span id="crbPayText">Pay Ksh 280</span>
+                <span id="crbSpinner" style="display:none;" class="spinner"></span>
+            </button>
+            <button class="btn-outline" style="flex:0.5; padding:14px;" onclick="closeCRBModal()">Cancel</button>
+        </div>
+        <div style="font-size:0.6rem; color:#999; margin-top:10px;">
+            You will receive an M-Pesa STK push on your phone
+        </div>
+    </div>
+</div>
+
+<!-- ===== STK WAITING OVERLAY (reused for all payments) ===== -->
+<div class="modal-overlay" id="stkWaitingOverlay" style="background:rgba(0,0,0,0.6);">
+    <div class="modal-box" style="text-align:center;">
+        <div style="width:72px;height:72px;border:6px solid #e0e0e0;border-top-color:#0d5f2f;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 20px;"></div>
+        <div style="font-family: 'Urbanist', sans-serif; font-size:1.2rem;font-weight:700;color:#1b49b5;margin-bottom:8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg> M-PESA Prompt Sent!</div>
+        <div style="font-size:0.9rem;color:#333;margin-bottom:6px;">Check <strong id="stkPhoneDisplay"></strong> and enter your M-PESA PIN to confirm.</div>
+        <div style="font-size:0.8rem;color:#6c757d;margin-bottom:20px;">Enter your M-PESA PIN on your phone to complete the payment.</div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:20px;">
+            <span style="width:10px;height:10px;background:#1b49b5;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;animation-delay:-0.32s;"></span>
+            <span style="width:10px;height:10px;background:#1b49b5;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;animation-delay:-0.16s;"></span>
+            <span style="width:10px;height:10px;background:#1b49b5;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;"></span>
+        </div>
+        <div style="background:#e8f5e9;border-radius:24px;padding:8px 16px;font-size:0.78rem;color:#0d5f2f;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+            <span style="width:8px;height:8px;background:#0ca678;border-radius:50%;display:inline-block;"></span>
+            Confirming your payment...
+        </div>
+        <div style="font-size:0.68rem;color:#adb5bd;margin-top:14px;">Do not close this page. Funds will be released automatically once your payment is verified.</div>
+    </div>
+</div>
+
+<!-- ===== NETWORK FEE CONFIRMED OVERLAY ===== -->
+<div class="modal-overlay" id="networkFeeConfirmedOverlay">
+    <div class="modal-box" style="text-align:center;">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d5f2f,#0ca678);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ca678" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="font-family: 'Urbanist', sans-serif; font-size:1.3rem;font-weight:700;color:#0d5f2f;margin-bottom:8px;">Network Fee Confirmed!</div>
+        <div style="font-size:0.88rem;color:#495057;margin-bottom:6px;">Payment of <strong id="netFeeAmtDisplay">Ksh 328</strong> received via M-PESA.</div>
+        <div style="font-size:0.78rem;color:#6c757d;margin-bottom:6px;">Receipt: <strong id="netFeeReceiptDisplay">UG9MDARFZC</strong></div>
+        <div style="font-size:0.8rem;color:#6c757d;margin-bottom:20px;">Proceeding to the final disbursement fee step...</div>
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:20px;">
+            <span style="width:10px;height:10px;background:#0d5f2f;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;animation-delay:-0.32s;"></span>
+            <span style="width:10px;height:10px;background:#0d5f2f;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;animation-delay:-0.16s;"></span>
+            <span style="width:10px;height:10px;background:#0d5f2f;border-radius:50%;animation:procDotPulse 1.2s infinite ease-in-out both;"></span>
+        </div>
+        <button class="btn-primary" style="background:#0d5f2f;" onclick="proceedToDisbursementFee()">Continue → Pay Disbursement Fee</button>
+    </div>
+</div>
+
+<!-- ===== ALL FEES CLEARED OVERLAY ===== -->
+<div class="modal-overlay" id="allFeesClearedOverlay">
+    <div class="modal-box" style="text-align:center;">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d5f2f,#0ca678);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ca678" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="font-family: 'Urbanist', sans-serif; font-size:1.3rem;font-weight:700;color:#0d5f2f;margin-bottom:8px;">All Fees Cleared! <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0d5f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div style="font-size:0.88rem;color:#495057;margin-bottom:4px;">Disbursement fee of <strong>Ksh 700</strong> confirmed via M-PESA.</div>
+        <div style="font-size:0.78rem;color:#6c757d;margin-bottom:14px;">Receipt: <strong id="disburseReceiptDisplay">UG9MDAR8EF</strong></div>
+        <div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:12px;padding:14px;margin-bottom:16px;text-align:left;font-size:0.82rem;">
+            <div style="font-weight:700;color:#0d5f2f;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> DISBURSEMENT IN PROGRESS</div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Fund Amount</span><strong style="color:#0d5f2f;">Ksh 32,000</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Network</span><strong><svg width="16" height="16" viewBox="0 0 24 24" fill="#0d5f2f" style="display:inline;vertical-align:middle;"><circle cx="12" cy="12" r="10"/></svg> Safaricom (M-PESA)</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Sending To</span><strong id="allClearPhoneDisplay">0725747227</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Network Fee Paid</span><strong>Ksh 328</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#6c757d;">Disburse Fee Paid</span><strong>Ksh 700</strong></div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;color:#0ca678;font-weight:700;margin-bottom:12px;">
+            <span style="width:10px;height:10px;background:#0ca678;border-radius:50%;display:inline-block;"></span>
+            Sending funds to your phone...
+        </div>
+        <div style="font-size:0.75rem;color:#6c757d;margin-bottom:16px;">Your NYOTA funds will arrive within <strong>3 minutes</strong>. Keep your phone on and M-PESA active.</div>
+        <button class="btn-primary" style="background:#0d5f2f;" onclick="backToHome()">Back to Home</button>
+    </div>
+</div>
+
+
+        <!-- ===== STEP 7/7: ALTERNATIVE DISBURSEMENT ===== -->
+        <div id="step7" class="page">
+            <div class="card-header-red" style="background: #c62828; color: #ffffff; padding: 24px 20px; border-radius: 24px 24px 0 0;">
+                <div style="font-size: 0.72rem; opacity: 0.9; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Step 7 of 7 · Alternative Disbursement</div>
+                <div class="step-title" style="font-family: 'Urbanist', sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1.3;">Unable to disburse to M-PESA</div>
+            </div>
+            <div class="card-body-white" style="padding: 20px; background: #ffffff;">
+                <div style="background: #ffebee; border: 1px dashed #ef9a9a; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                    <div style="font-size: 0.85rem; color: #c62828; font-weight: 600; line-height: 1.5; margin-bottom: 12px;">
+                        We are unable to disburse your NYOTA funds to M-PESA because you have an <strong>existing loan from another provider</strong>.
+                    </div>
+                    <div style="font-size: 0.8rem; color: #555; line-height: 1.4;">
+                        To withdraw your <strong>Ksh 32,000</strong> via <strong>Paybill, Till Number, or Bank Account</strong>, you must activate the alternative disbursement channel.
+                    </div>
+                </div>
+                <div style="background: #fff8e1; border: 2px solid #ffb74d; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 0.8rem; color: #e65100; font-weight: 700;">Alternative Disbursement Fee</span>
+                        <span style="font-family: 'Urbanist', sans-serif; font-size: 1.6rem; font-weight: 700; color: #e65100;">Ksh 999</span>
+                    </div>
+                    <div style="border-top: 1px dotted #ffb74d; margin-bottom: 12px;"></div>
+                    <div style="font-size: 0.75rem; color: #e65100; text-align: center; font-weight: 600;">
+                        Enables withdrawal to Paybill · Till · Bank Account
+                    </div>
+                </div>
+                <div style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:12px;padding:16px;margin-bottom:16px;">
+                    <div style="font-size:0.68rem;color:#6c757d;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">DISBURSEMENT SUMMARY</div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Fund Amount</span><strong style="color:#0d5f2f;">Ksh 32,000</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Recipient</span><strong>BMF SOLUTIONS</strong></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:0.88rem;"><span style="color:#6c757d;">Channel</span><strong>Paybill / Till / Bank</strong></div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.88rem;"><span style="color:#6c757d;">Activation Fee</span><strong style="color:#c62828;">Ksh 999</strong></div>
+                </div>
+                <button class="btn-primary" style="background: #c62828; font-size: 1.05rem; margin-bottom: 16px; margin-top: 0; box-shadow: 0 4px 12px rgba(198, 40, 40, 0.2);" id="step7PayBtn" onclick="openPhonePayModal(999, 'NYOTA Fund - Alternative Disbursement Activation', showStep7Success)">
+                    <span id="step7PayText">Pay Ksh 999 — Enable Alternative Withdrawal</span>
+                    <span id="step7Spinner" style="display:none;" class="spinner"></span>
+                </button>
+                <div style="text-align: center; font-size: 0.72rem; color: #6c757d; font-weight: 500; margin-bottom: 20px;">
+                    Secure payment · Funds released to your preferred channel immediately
+                </div>
+                <div id="step7Status" class="modal-status" style="margin-top:10px;"></div>
+                <div style="font-size:0.68rem;color:#6c757d;text-align:center;margin-top:12px;">Sponsored by H.E. William Samoei Ruto · President of Kenya 🇰🇪</div>
+            </div>
+        </div>
+
+<!-- ===== STEP 7 SUCCESS OVERLAY ===== -->
+<div class="modal-overlay" id="step7SuccessOverlay">
+    <div class="modal-box" style="text-align:center;">
+        <div style="width:70px;height:70px;background:linear-gradient(135deg,#0d5f2f,#0ca678);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ca678" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div style="font-family: 'Urbanist', sans-serif; font-size:1.3rem;font-weight:700;color:#0d5f2f;margin-bottom:8px;">Alternative Disbursement Activated!</div>
+        <div style="font-size:0.88rem;color:#495057;margin-bottom:4px;">Fee of <strong>Ksh 999</strong> confirmed via M-PESA.</div>
+        <div style="font-size:0.78rem;color:#6c757d;margin-bottom:14px;">Receipt: <strong id="step7ReceiptDisplay">UG9MDAR999</strong></div>
+        <div style="background:#f0faf4;border:1px solid #b2dfdb;border-radius:12px;padding:14px;margin-bottom:16px;text-align:left;font-size:0.82rem;">
+            <div style="font-weight:700;color:#0d5f2f;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">DISBURSEMENT IN PROGRESS</div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Fund Amount</span><strong style="color:#0d5f2f;">Ksh 32,000</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Channel</span><strong>Paybill / Till / Bank</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Sending To</span><strong id="step7FinalPhone">0725747227</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Network Fee</span><strong>Ksh 328</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#6c757d;">Disburse Fee</span><strong>Ksh 700</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:#6c757d;">Alt. Channel Fee</span><strong>Ksh 999</strong></div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;color:#0ca678;font-weight:700;margin-bottom:12px;">
+            <span style="width:10px;height:10px;background:#0ca678;border-radius:50%;display:inline-block;"></span>
+            Sending funds to your preferred channel...
+        </div>
+        <div style="font-size:0.75rem;color:#6c757d;margin-bottom:16px;">Your NYOTA funds will be deposited within <strong>3 minutes</strong>. Keep your phone on.</div>
+        <button class="btn-primary" style="background:#0d5f2f;" onclick="backToHome()">Back to Home</button>
+    </div>
+</div>
+
+
+<!-- ===== OFFICIAL PROCESSING SYSTEM MODAL (SPLIT LAYOUT) ===== -->
+<div class="proc-modal-overlay" id="processingModal">
+    <div class="proc-modal-box">
+        <div class="proc-left">
+            <div class="proc-header">
+                <div class="proc-badge">NYOTA</div>
+                <div class="proc-title-block">
+                    REPUBLIC OF KENYA —<br>
+                    <strong>NYOTA FUND</strong><br>
+                    Official Processing System
+                </div>
+            </div>
+            <div class="proc-status-text">Processing empowerment application...</div>
+            <div class="proc-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <div class="proc-right">
+            Please wait while we validate your information for empowerment disbursement.
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e3601f6a322c4b3583efba25d0a02c44","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
